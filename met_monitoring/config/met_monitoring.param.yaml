@@ -1,0 +1,11 @@
+# config/data_recording.param.yaml
+---
+
+# Node-specific parameters
+/met_monitoring:
+  ros__parameters:
+
+    topic:                  '/sensing/aws/ws100_measurements'
+    measurement:            'precipitation.intensity_minute'
+    wait_time:              300.0
+    monitoring_threshold:   0.0

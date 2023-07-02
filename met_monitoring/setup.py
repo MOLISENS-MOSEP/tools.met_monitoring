@@ -24,7 +24,7 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'met_monitoring_node = met_monitoring.met_monitoring_node:main'
+            'met_monitoring = met_monitoring.met_monitoring_node:main'
         ],
     },
 )

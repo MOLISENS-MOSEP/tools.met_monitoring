@@ -11,6 +11,8 @@
 
   <depend>rclpy</depend>
   <depend>lufft_wsx_interfaces</depend>
+  <!-- Currently handled by pip install ouster-sdk -->
+  <!-- <depend>ouster_ros</depend> -->
 
   <build_depend>std_srvs</build_depend>
   

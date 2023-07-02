@@ -2,10 +2,11 @@
 ---
 
 # Node-specific parameters
-/met_monitoring:
+monitoring/met_monitoring:
   ros__parameters:
-
-    topic:                  '/sensing/aws/ws100_measurements'
-    measurement:            'precipitation.intensity_minute'
-    wait_time:              300.0
-    monitoring_threshold:   0.0
+    start_recording_service_name: '/molisens/data_recording/start_recording'
+    stop_recording_service_name:  '/molisens/data_recording/stop_recording'
+    topic:                        '/sensing/aws/ws100_measurements'
+    measurement:                  'precipitation.intensity_minute'
+    wait_time:                     300.0
+    monitoring_threshold:          0.0

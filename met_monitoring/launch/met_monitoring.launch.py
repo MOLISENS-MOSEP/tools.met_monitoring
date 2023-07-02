@@ -29,7 +29,7 @@ def generate_launch_description():
 
 
     met_monitoring_param_file = get_param_file('met_monitoring', 'met_monitoring.param.yaml')
-    met_monitoring_param = DeclareLaunchArgument('met_monitoring_param', default_value=met_monitoring_param_file, description='parameter file for ARG configuration')
+    met_monitoring_param = DeclareLaunchArgument('met_monitoring_param', default_value=met_monitoring_param_file, description='parameter file for configuration')
 
     ld = LaunchDescription()
     met_monitoring_node = Node(
@@ -43,7 +43,7 @@ def generate_launch_description():
         parameters=[
             LaunchConfiguration('met_monitoring_param'),
         ],
-        namespace='sensing',
+        namespace='monitoring',
     )
 
     ld.add_action(met_monitoring_param)

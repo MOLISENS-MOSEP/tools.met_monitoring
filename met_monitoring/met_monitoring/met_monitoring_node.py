@@ -18,6 +18,28 @@ def rgetattr(obj, attr, *args):
 
 
 class WeatherMonitoringNode(Node):
+    """
+    A ROS2 node that monitors precipitation levels from a weather station and starts/stops recording data when
+    precipitation is detected. The node also controls the operating mode of an Ouster lidar sensor based on the
+    recording state.
+
+    Parameters:
+        wait_time (float): The time to wait before stopping recording after precipitation stops (default: 300.0 seconds).
+        monitoring_threshold (float): The precipitation level threshold for starting/stopping recording (default: 0.0).
+        topic (str): The name of the ROS2 topic to subscribe to for precipitation data (default: '/sensing/aws/ws100_measurements').
+        measurement (str): The name of the precipitation measurement to use (default: 'precipitation.intensity_minute').
+        start_recording_service_name (str): The name of the ROS2 service to call to start recording (default: 'start_recording').
+        stop_recording_service_name (str): The name of the ROS2 service to call to stop recording (default: 'stop_recording').
+
+    Attributes:
+        precipitation_detected (bool): Whether precipitation has been detected.
+        timer (Optional[Timer]): A timer for stopping recording after a delay.
+        is_monitoring (bool): Whether the node is currently monitoring precipitation.
+        start_recording_client (Client): A client for the start_recording ROS2 service.
+        stop_recording_client (Client): A client for the stop_recording ROS2 service.
+        start_stop_service (Service): A service for starting/stopping the monitoring.
+
+    """
 
     def __init__(self):
         super().__init__('met_monitoring_node')
@@ -47,15 +69,27 @@ class WeatherMonitoringNode(Node):
         )
 
     def start_stop_callback(self, request, response):
+        """
+        A callback function for the start/stop monitoring service. Starts or stops monitoring precipitation levels
+        based on the current monitoring state.
+
+        Parameters:
+            request (Trigger.Request): The request object for the service call.
+            response (Trigger.Response): The response object for the service call.
+
+        Returns:
+            Trigger.Response: The response object with the success status and message set.
+        """
+        
         if self.is_monitoring:
-            
+            # Stop monitoring
             self.subscription.destroy()
             
             self.is_monitoring = False
             response.success = True
             response.message = 'Monitoring stopped.'
         else:
-        
+            # Start monitoring
             # Create a subscriber to the weather station's precipitation topic
             self.subscription = self.create_subscription(
                 PrecipitationMsg,
@@ -71,16 +105,33 @@ class WeatherMonitoringNode(Node):
 
 
     def precipitation_callback(self, msg):
+        """
+        A callback function for the precipitation subscription. Starts or stops recording data based on the
+        precipitation level.
+
+        Parameters:
+            msg (PrecipitationMsg): The precipitation message received from the subscription.
+
+        Returns:
+            None
+        """
+        # Check if the precipitation measurement is valid
+        
         # print(dir(msg.precipitation.intensity_minute_valid))
         if not rgetattr(msg, f"{self.measurement}_valid"):
             return
+        
+        # Check if the precipitation level is above the threshold
         if rgetattr(msg, self.measurement) >= self.monitoring_threshold:
+            # Start recording if precipitation is detected
             if not self.precipitation_detected:
                 self.start_recording()
                 self.precipitation_detected = True
+            # Reset the timer if precipitation is still detected
             else:
                 self.reset_timer()        
         else:
+            # Stop recording with a delay if precipitation has stopped
             if self.precipitation_detected:
                 # Stop the recording with a delay if there is no precipitation detected
                 self.start_timer()
@@ -102,8 +153,7 @@ class WeatherMonitoringNode(Node):
             self.timer.reset()
             
     def set_ouster_operating_mode(self, mode: str, force_reinit=False):
-        #ToDo: When stop recording is called also call set config with some time delay and the changed entry for "operating_mode".
-       
+               
         # create empty config
         config = client.SensorConfig()
         # set the values that you need: see sensor documentation for param meanings

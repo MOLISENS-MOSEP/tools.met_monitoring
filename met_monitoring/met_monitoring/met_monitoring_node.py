@@ -49,13 +49,14 @@ class WeatherMonitoringNode(Node):
         self.is_monitoring = False
 
         # Get parameters
+        self.lidar_hostname = self.declare_parameter('lidar_hostname', Parameter.Type.STRING).value
         self.wait_time = self.declare_parameter('wait_time', 300.0).value  # Default wait time of 300.0 seconds (5.0 minutes)
         self.monitoring_threshold = self.declare_parameter('monitoring_threshold', 0.0).value  # Default monitoring threshold of 0.0 (i.e. mm/min).
         self.topic = self.declare_parameter('topic', '/sensing/aws/ws100_measurements').value  # Default topic name
         self.measurement = self.declare_parameter('measurement', 'precipitation.intensity_minute').value  # Default measurement name
         
-        self.start_rec_name = self.declare_parameter('start_recording_service_name', Parameter.Type.STRING).value  # Default measurement name
-        self.stop_rec_name = self.declare_parameter('stop_recording_service_name', Parameter.Type.STRING).value  # Default measurement name
+        self.start_rec_name = self.declare_parameter('start_recording_service_name', Parameter.Type.STRING).value  
+        self.stop_rec_name = self.declare_parameter('stop_recording_service_name', Parameter.Type.STRING).value 
 
 
         # Create a client for the start_recording service
@@ -82,6 +83,7 @@ class WeatherMonitoringNode(Node):
         """
         
         if self.is_monitoring:
+            self.get_logger().info('Stopping Monitoring...')
             # Stop monitoring
             self.subscription.destroy()
             
@@ -91,6 +93,7 @@ class WeatherMonitoringNode(Node):
         else:
             # Start monitoring
             # Create a subscriber to the weather station's precipitation topic
+            self.get_logger().info(f'Starting Monitoring and subscribing to {self.topic}')
             self.subscription = self.create_subscription(
                 PrecipitationMsg,
                 self.topic,  # Replace with the actual topic name
@@ -119,12 +122,15 @@ class WeatherMonitoringNode(Node):
         
         # print(dir(msg.precipitation.intensity_minute_valid))
         if not rgetattr(msg, f"{self.measurement}_valid"):
+            self.get_logger().info(f'Did not get a valid measurement for {self.measurement}')
             return
         
         # Check if the precipitation level is above the threshold
-        if rgetattr(msg, self.measurement) >= self.monitoring_threshold:
+        if rgetattr(msg, self.measurement) > self.monitoring_threshold:
+            self.get_logger().debug(f'{rgetattr(msg, self.measurement)} > {self.monitoring_threshold}')
             # Start recording if precipitation is detected
             if not self.precipitation_detected:
+                self.get_logger().info("Precipitation detected, starting recording.")
                 self.start_recording()
                 self.precipitation_detected = True
             # Reset the timer if precipitation is still detected
@@ -134,6 +140,7 @@ class WeatherMonitoringNode(Node):
             # Stop recording with a delay if precipitation has stopped
             if self.precipitation_detected:
                 # Stop the recording with a delay if there is no precipitation detected
+                self.get_logger().info(f"No more precipitation detected, stoping recording in {self.wait_time}.")
                 self.start_timer()
                 self.precipitation_detected = False
 
@@ -164,7 +171,7 @@ class WeatherMonitoringNode(Node):
         else:
             raise ValueError(f"Mode '{mode}' not supported")
         
-        client.set_config(self.hostname, config, persist=False, udp_dest_auto=False, force_reinit=force_reinit)
+        client.set_config(self.lidar_hostname, config, persist=False, udp_dest_auto=False, force_reinit=force_reinit)
         self.get_logger().info(f'Changed lidar operating mode to: {mode}')
         
 

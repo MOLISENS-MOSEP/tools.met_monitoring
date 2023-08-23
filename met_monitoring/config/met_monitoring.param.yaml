@@ -5,9 +5,10 @@
 monitoring/met_monitoring:
   ros__parameters:
     lidar_hostname:               '192.168.1.60'
-    start_recording_service_name: '/molisens/data_recording/start_recording'
-    stop_recording_service_name:  '/molisens/data_recording/stop_recording'
+    start_recording_service_name: '/data_recording/start_recording'
+    stop_recording_service_name:  '/data_recording/stop_recording'
     topic:                        '/sensing/aws/ws100_measurements'
     measurement:                  'precipitation.intensity_minute'
-    wait_time:                     300.0
-    monitoring_threshold:          0.0
+    wait_time:                     300.0                               # Time to wait until before stopping recording when no more precipitation is measured. In real world scenario should be around 300 seconds.
+    monitoring_threshold:          0.1                                 # Amout of precipitation to be surpassed before starting recording. 
+    max_length_recording:          60                                  # Maximum length of recording in minutes.

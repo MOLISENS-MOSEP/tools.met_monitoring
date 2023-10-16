@@ -63,16 +63,14 @@ class WeatherMonitoringNode(Node):
         self.measurement = self.declare_parameter('measurement', 'precipitation.intensity_hour').value  # Default measurement name
         self.max_length_recording = self.declare_parameter('max_length_recording', 60).value  # Default measurement name
         
-        self.start_rec_name = self.declare_parameter('start_recording_service_name', Parameter.Type.STRING).value  
-        self.stop_rec_name = self.declare_parameter('stop_recording_service_name', Parameter.Type.STRING).value 
-
+        self.start_rec_name = self.declare_parameter('start_recording_service_name', Parameter.Type.STRING).value
+        self.stop_rec_name = self.declare_parameter('stop_recording_service_name', Parameter.Type.STRING).value
 
         rec_client_cb_group = MutuallyExclusiveCallbackGroup()
         service_cb_group = MutuallyExclusiveCallbackGroup()
         self.prec_sub_cb_group = MutuallyExclusiveCallbackGroup()
         self.stop_timer_cb_group = MutuallyExclusiveCallbackGroup()
         
-
         # Create a client for the start_recording service
         self.start_recording_client = self.create_client(Trigger, self.start_rec_name, callback_group=rec_client_cb_group)
         # Create a client for the stop_recording service

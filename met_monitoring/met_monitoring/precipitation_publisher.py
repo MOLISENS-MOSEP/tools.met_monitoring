@@ -15,7 +15,7 @@ class PrecipitationPublisherNode(Node):
         self.publish_frequency_ = self.get_parameter("publish_frequency").value
 
         self.precipitation_publisher_ = self.create_publisher(
-            PrecipitationMsg, "/sensing/aws/ws100_measurements", 10  # number is the topic
+            PrecipitationMsg, "/sensing/aws/wstest_measurements", 10  # number is the topic
         )  # 10 is que size, like a buffer. If massages are late up to 10 msg will be kept.
         self.timer_ = self.create_timer(
             1.0 / self.publish_frequency_, self.publish_number
@@ -24,8 +24,8 @@ class PrecipitationPublisherNode(Node):
 
     def publish_number(self):
         msg = PrecipitationMsg()
-        msg.precipitation.intensity_minute = self.intensity_
-        msg.precipitation.intensity_minute_valid = True
+        msg.precipitation.intensity_hour = self.intensity_
+        msg.precipitation.intensity_hour_valid = True
         self.precipitation_publisher_.publish(msg)
 
 
